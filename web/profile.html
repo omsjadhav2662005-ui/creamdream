@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profile – Cream-Dream</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <h1>🍨 Cream-Dream</h1>
+    <nav>
+      <a href="home.html">Home</a>
+      <a href="search.html">Search</a>
+      <a href="order.html">Order</a>
+      <a href="cart.html">Cart <span id="cartCount" class="badge hidden">0</span></a>
+      <a href="profile.html">Profile</a>
+      <a href="address.html">Address</a>
+      <a href="contact.html">Contact</a>
+      <a href="#" id="logout">Logout</a>
+    </nav>
+  </header>
+  <main class="container">
+    <div class="card">
+      <h2>Profile</h2>
+      <p><strong>Username:</strong> <span id="username"></span></p>
+      <p><strong>Mobile:</strong> <span id="phone"></span></p>
+      <p><strong>Email:</strong> <span id="email"></span></p>
+      <p class="mt-2"><a href="contact.html" class="btn btn-outline">Contact Us</a></p>
+      <p class="mt-2"><a href="#" id="logout2" class="btn">Logout</a></p>
+    </div>
+  </main>
+  <script src="js/api.js"></script>
+  <script>
+    if (!requireAuth()) throw new Error();
+    const user = getStoredUser();
+    document.getElementById('username').textContent = user?.username || '';
+    document.getElementById('phone').textContent = user?.phone || '';
+    document.getElementById('email').textContent = user?.email || '';
+    document.getElementById('logout').addEventListener('click', (e) => { e.preventDefault(); setStoredUser(null); window.location.href = 'index.html'; });
+    document.getElementById('logout2').addEventListener('click', (e) => { e.preventDefault(); setStoredUser(null); window.location.href = 'index.html'; });
+  </script>
+</body>
+</html>

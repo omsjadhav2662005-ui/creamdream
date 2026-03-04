@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Search – Cream-Dream</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <h1>🍨 Cream-Dream</h1>
+    <nav>
+      <a href="home.html">Home</a>
+      <a href="search.html">Search</a>
+      <a href="order.html">Order</a>
+      <a href="cart.html">Cart <span id="cartCount" class="badge hidden">0</span></a>
+      <a href="profile.html">Profile</a>
+      <a href="address.html">Address</a>
+      <a href="contact.html">Contact</a>
+      <a href="#" id="logout">Logout</a>
+    </nav>
+  </header>
+  <main class="container">
+    <div class="card">
+      <h2>Search products</h2>
+      <form id="searchForm" style="display: flex; gap: 8px; margin-top: 12px;">
+        <input type="text" name="keyword" placeholder="e.g. vanilla, scoop..." style="flex: 1;">
+        <button type="submit" class="btn">Search</button>
+      </form>
+    </div>
+    <div id="results" class="grid mt-2"></div>
+  </main>
+  <script src="js/api.js"></script>
+  <script>
+    if (!requireAuth()) throw new Error();
+    function escapeHtml(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+    function renderProducts(products) {
+      const el = document.getElementById('results');
+      if (!products || products.length === 0) {
+        el.innerHTML = '<p class="text-muted">No results found.</p>';
+        return;
+      }
+      el.innerHTML = products.map(p => `
+        <a href="product.html?id=${p._id}" class="product-card">
+          ${p.imageUrl ? `<img src="${p.imageUrl}" alt="">` : '<div style="height:160px;background:#FCE4EC;display:flex;align-items:center;justify-content:center;font-size:3rem;">🍨</div>'}
+          <div class="info">
+            <div class="name">${escapeHtml(p.name)}</div>
+            <div class="price">₹${p.price}</div>
+          </div>
+        </a>
+      `).join('');
+    }
+    document.getElementById('searchForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const keyword = e.target.keyword.value.trim();
+      const el = document.getElementById('results');
+      el.innerHTML = '<p class="text-muted">Searching...</p>';
+      try {
+        const products = await searchProducts(keyword);
+        renderProducts(products);
+      } catch (_) {
+        el.innerHTML = '<p class="alert alert-error">Search failed.</p>';
+      }
+    });
+    document.getElementById('logout').addEventListener('click', (e) => { e.preventDefault(); setStoredUser(null); window.location.href = 'index.html'; });
+  </script>
+</body>
+</html>

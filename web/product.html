@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Product – Cream-Dream</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <h1>🍨 Cream-Dream</h1>
+    <nav>
+      <a href="home.html">Home</a>
+      <a href="search.html">Search</a>
+      <a href="order.html">Order</a>
+      <a href="cart.html">Cart <span id="cartCount" class="badge hidden">0</span></a>
+      <a href="profile.html">Profile</a>
+      <a href="address.html">Address</a>
+      <a href="contact.html">Contact</a>
+      <a href="#" id="logout">Logout</a>
+    </nav>
+  </header>
+  <main class="container">
+    <div id="product" class="card"></div>
+    <div id="recommended" class="card hidden">
+      <h2>Recommended</h2>
+      <div id="recGrid" class="grid mt-2"></div>
+    </div>
+  </main>
+  <script src="js/api.js"></script>
+  <script>
+    if (!requireAuth()) throw new Error();
+    const uid = getUserId();
+    const id = new URLSearchParams(window.location.search).get('id');
+    function escapeHtml(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+    if (!id) {
+      document.getElementById('product').innerHTML = '<p class="alert alert-error">Product not found.</p>';
+    } else {
+      (async () => {
+        const el = document.getElementById('product');
+        try {
+          const p = await getProduct(id);
+          el.innerHTML = `
+            <div style="display:grid;grid-template-columns:minmax(200px,1fr) 1fr;gap:24px;align-items:start;">
+              <div>
+                ${p.imageUrl ? `<img src="${p.imageUrl}" alt="" style="width:100%;border-radius:12px;">` : '<div style="height:280px;background:#FCE4EC;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:5rem;">🍨</div>'}
+              </div>
+              <div>
+                <h2>${escapeHtml(p.name)}</h2>
+                <p style="font-size:1.5rem;color:#E91E63;font-weight:bold;">₹${p.price}</p>
+                ${p.actualPrice > p.price ? `<p class="text-muted"><s>₹${p.actualPrice}</s> ${p.offer || 0}% OFF</p>` : ''}
+                ${p.description ? `<p class="mt-2">${escapeHtml(p.description)}</p>` : ''}
+                <p class="mt-2">
+                  <label>Quantity</label>
+                  <input type="number" id="qty" value="1" min="1" style="width:80px;">
+                </p>
+                <button type="button" id="addCart" class="btn mt-2">Add to cart</button>
+              </div>
+            </div>
+          `;
+          document.getElementById('addCart').addEventListener('click', async () => {
+            const qty = parseInt(document.getElementById('qty').value, 10) || 1;
+            await addToCart(uid, p._id, qty);
+            alert('Added to cart');
+          });
+          const rec = document.getElementById('recommended');
+          const recGrid = document.getElementById('recGrid');
+          const products = await getProducts({ category: p.category });
+          const others = (products || []).filter(x => x._id !== p._id).slice(0, 4);
+          if (others.length > 0) {
+            rec.classList.remove('hidden');
+            recGrid.innerHTML = others.map(r => `
+              <a href="product.html?id=${r._id}" class="product-card">
+                ${r.imageUrl ? `<img src="${r.imageUrl}" alt="">` : '<div style="height:120px;background:#FCE4EC;display:flex;align-items:center;justify-content:center;font-size:2rem;">🍨</div>'}
+                <div class="info">
+                  <div class="name">${escapeHtml(r.name)}</div>
+                  <div class="price">₹${r.price}</div>
+                </div>
+              </a>
+            `).join('');
+          }
+        } catch (_) {
+          el.innerHTML = '<p class="alert alert-error">Product not found.</p>';
+        }
+      })();
+    }
+    document.getElementById('logout').addEventListener('click', (e) => { e.preventDefault(); setStoredUser(null); window.location.href = 'index.html'; });
+  </script>
+</body>
+</html>

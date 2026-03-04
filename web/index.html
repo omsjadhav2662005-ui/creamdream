@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login – Cream-Dream</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="container" style="max-width: 420px; margin-top: 60px;">
+    <div class="card">
+      <div class="hero">
+        <span class="logo">🍨</span>
+        <h1>Cream-Dream</h1>
+      </div>
+      <div id="alert" class="alert hidden"></div>
+      <form id="loginForm">
+        <label>Username</label>
+        <input type="text" name="username" required autocomplete="username">
+        <label>Phone</label>
+        <input type="tel" name="phone" required>
+        <label>Email</label>
+        <input type="email" name="email" required>
+        <button type="submit" class="btn btn-block">Login / Register</button>
+      </form>
+    </div>
+  </div>
+  <script src="js/api.js"></script>
+  <script>
+    if (getUserId()) {
+      window.location.href = 'home.html';
+    }
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const form = e.target;
+      const username = form.username.value.trim();
+      const phone = form.phone.value.trim();
+      const email = form.email.value.trim();
+      const alertEl = document.getElementById('alert');
+      try {
+        let data = await register(username, phone, email);
+        if (data.user) {
+          setStoredUser(data.user);
+          window.location.href = 'home.html';
+          return;
+        }
+        data = await login(username, phone, email);
+        if (data.user) {
+          setStoredUser(data.user);
+          window.location.href = 'home.html';
+        } else {
+          alertEl.textContent = 'Login failed.';
+          alertEl.className = 'alert alert-error';
+          alertEl.classList.remove('hidden');
+        }
+      } catch (err) {
+        alertEl.textContent = err.message || 'Something went wrong.';
+        alertEl.className = 'alert alert-error';
+        alertEl.classList.remove('hidden');
+      }
+    });
+  </script>
+</body>
+</html>

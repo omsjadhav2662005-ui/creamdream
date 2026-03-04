@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Address – Cream-Dream</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <h1>🍨 Cream-Dream</h1>
+    <nav>
+      <a href="home.html">Home</a>
+      <a href="search.html">Search</a>
+      <a href="order.html">Order</a>
+      <a href="cart.html">Cart <span id="cartCount" class="badge hidden">0</span></a>
+      <a href="profile.html">Profile</a>
+      <a href="address.html">Address</a>
+      <a href="contact.html">Contact</a>
+      <a href="#" id="logout">Logout</a>
+    </nav>
+  </header>
+  <main class="container">
+    <div class="card">
+      <h2>Delivery address</h2>
+      <form id="addForm">
+        <label>Address line</label>
+        <input type="text" name="addressLine" required>
+        <label>City</label>
+        <input type="text" name="city" required>
+        <label>State</label>
+        <input type="text" name="state" required>
+        <label>Pincode</label>
+        <input type="text" name="pincode" required pattern="[0-9]+">
+        <button type="submit" class="btn btn-block">Add address</button>
+      </form>
+    </div>
+    <div id="addressList"></div>
+    <div id="checkoutSection" class="hidden"></div>
+  </main>
+  <script src="js/api.js"></script>
+  <script>
+    if (!requireAuth()) throw new Error();
+    const uid = getUserId();
+    const isCheckout = new URLSearchParams(window.location.search).get('checkout') === '1';
+    async function loadAddresses() {
+      const el = document.getElementById('addressList');
+      try {
+        const list = await getAddresses(uid);
+        if (!list || list.length === 0) {
+          el.innerHTML = '<div class="card"><p class="text-muted">No saved addresses.</p></div>';
+          return;
+        }
+        el.innerHTML = list.map(a => `
+          <div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+            <div>
+              <p><strong>${escapeHtml(a.addressLine)}</strong></p>
+              <p class="text-muted">${escapeHtml(a.city)}, ${escapeHtml(a.state)} - ${escapeHtml(a.pincode)}</p>
+            </div>
+            <div>
+              ${isCheckout ? `<button type="button" class="btn deliver-btn" data-addr='${JSON.stringify(a).replace(/'/g, "&#39;")}'>Deliver here</button>` : ''}
+              <button type="button" class="btn btn-outline delete-addr" data-id="${a._id}">Delete</button>
+            </div>
+          </div>
+        `).join('');
+        el.querySelectorAll('.delete-addr').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            await deleteAddress(btn.dataset.id);
+            loadAddresses();
+          });
+        });
+        if (isCheckout) {
+          el.querySelectorAll('.deliver-btn').forEach(btn => {
+            btn.addEventListener('click', async () => {
+              const a = JSON.parse(btn.dataset.addr.replace(/&#39;/g, "'"));
+              try {
+                await placeOrder(uid, {
+                  addressLine: a.addressLine,
+                  city: a.city,
+                  state: a.state,
+                  pincode: a.pincode
+                });
+                alert('Order placed successfully!');
+                window.location.href = 'home.html';
+              } catch (err) {
+                alert(err.message || 'Failed to place order.');
+              }
+            });
+          });
+        }
+      } catch (_) {
+        el.innerHTML = '<div class="card"><p class="alert alert-error">Could not load addresses.</p></div>';
+      }
+    }
+    function escapeHtml(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+    document.getElementById('addForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const f = e.target;
+      await addAddress(uid, f.addressLine.value.trim(), f.city.value.trim(), f.state.value.trim(), f.pincode.value.trim());
+      f.reset();
+      loadAddresses();
+    });
+    document.getElementById('logout').addEventListener('click', (e) => { e.preventDefault(); setStoredUser(null); window.location.href = 'index.html'; });
+    loadAddresses();
+  </script>
+</body>
+</html>

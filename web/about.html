@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About Us – Cream-Dream</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <h1>🍨 Cream-Dream</h1>
+    <nav>
+      <a href="home.html">Home</a>
+      <a href="search.html">Search</a>
+      <a href="order.html">Order</a>
+      <a href="cart.html">Cart</a>
+      <a href="profile.html">Profile</a>
+      <a href="address.html">Address</a>
+      <a href="contact.html">Contact</a>
+      <a href="#" id="logout">Logout</a>
+    </nav>
+  </header>
+  <main class="container">
+    <div class="card">
+      <div class="hero">
+        <span class="logo">🍨</span>
+        <h1>Cream-Dream</h1>
+      </div>
+      <p>Cream-Dream started in 2025 in Maharashtra, India. Founded by Sumit Moolya.</p>
+      <h2 class="mt-2">Mission</h2>
+      <p>To bring joy through the finest ice cream made with quality ingredients and love.</p>
+      <h2 class="mt-2">Vision</h2>
+      <p>To be the most loved ice cream brand across India.</p>
+      <h2 class="mt-2">Quality Commitment</h2>
+      <p>We use only the best ingredients and traditional recipes to deliver authentic flavours.</p>
+      <h2 class="mt-2">Hygiene Standards</h2>
+      <p>We maintain the highest hygiene standards in preparation and serving.</p>
+    </div>
+  </main>
+  <script src="js/api.js"></script>
+  <script>
+    if (getUserId()) {
+      document.getElementById('logout').addEventListener('click', (e) => { e.preventDefault(); setStoredUser(null); window.location.href = 'index.html'; });
+    } else {
+      document.getElementById('logout').style.display = 'none';
+    }
+  </script>
+</body>
+</html>

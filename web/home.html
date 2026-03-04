@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Home – Cream-Dream</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <h1>🍨 Cream-Dream</h1>
+    <nav>
+      <a href="home.html">Home</a>
+      <a href="search.html">Search</a>
+      <a href="order.html">Order</a>
+      <a href="cart.html">Cart <span id="cartCount" class="badge hidden">0</span></a>
+      <a href="profile.html">Profile</a>
+      <a href="address.html">Address</a>
+      <a href="contact.html">Contact</a>
+      <a href="#" id="logout">Logout</a>
+    </nav>
+  </header>
+  <main class="container">
+    <div class="hero">
+      <span class="logo">🍨</span>
+      <h1>Welcome to Cream-Dream</h1>
+    </div>
+    <div class="nav-cards">
+      <a href="about.html" class="card"><span>ℹ️</span> About Us</a>
+      <a href="order.html" class="card"><span>🛍️</span> Order</a>
+      <a href="cart.html" class="card"><span>🛒</span> Cart</a>
+      <a href="profile.html" class="card"><span>👤</span> Profile</a>
+      <a href="address.html" class="card"><span>📍</span> Address</a>
+      <a href="contact.html" class="card"><span>📞</span> Contact Us</a>
+    </div>
+    <section class="card">
+      <h2>Categories</h2>
+      <p style="margin-bottom: 12px;">Gelato · Cookies & Cream · Cones · Scoops · Kulfi · Candy Ice Cream · Vegan</p>
+      <a href="order.html" class="btn">Browse all products</a>
+    </section>
+    <section class="card">
+      <h2>Ice Cream</h2>
+      <div class="grid" id="featured">
+        <p class="text-muted">Loading...</p>
+      </div>
+    </section>
+    <p style="text-align: center; margin-top: 24px;">
+      <a href="contact.html" class="btn btn-outline">Contact Us</a>
+    </p>
+  </main>
+  <script src="js/api.js"></script>
+  <script>
+    if (!requireAuth()) throw new Error();
+    async function loadCartCount() {
+      const uid = getUserId();
+      if (!uid) return;
+      try {
+        const cart = await getCart(uid);
+        const count = (cart || []).reduce((s, i) => s + (i.quantity || 0), 0);
+        const el = document.getElementById('cartCount');
+        el.textContent = count;
+        el.classList.toggle('hidden', count === 0);
+      } catch (_) {}
+    }
+    async function loadFeatured() {
+      const el = document.getElementById('featured');
+      try {
+        const products = await getProducts({});
+        const slice = (products || []).slice(0, 6);
+        if (slice.length === 0) {
+          el.innerHTML = '<p class="text-muted">No products yet. Check back later!</p>';
+          return;
+        }
+        el.innerHTML = slice.map(p => `
+          <a href="product.html?id=${p._id}" class="product-card">
+            ${p.imageUrl ? `<img src="${p.imageUrl}" alt="">` : '<div style="height:160px;background:#FCE4EC;display:flex;align-items:center;justify-content:center;font-size:3rem;">🍨</div>'}
+            <div class="info">
+              <div class="name">${escapeHtml(p.name)}</div>
+              <div class="price">₹${p.price}</div>
+            </div>
+          </a>
+        `).join('');
+      } catch (_) {
+        el.innerHTML = '<p class="text-muted">Could not load products.</p>';
+      }
+    }
+    function escapeHtml(s) {
+      const d = document.createElement('div');
+      d.textContent = s;
+      return d.innerHTML;
+    }
+    document.getElementById('logout').addEventListener('click', (e) => {
+      e.preventDefault();
+      setStoredUser(null);
+      window.location.href = 'index.html';
+    });
+    loadCartCount();
+    loadFeatured();
+  </script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact Us – Cream-Dream</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <h1>🍨 Cream-Dream</h1>
+    <nav>
+      <a href="home.html">Home</a>
+      <a href="search.html">Search</a>
+      <a href="order.html">Order</a>
+      <a href="cart.html">Cart</a>
+      <a href="profile.html">Profile</a>
+      <a href="address.html">Address</a>
+      <a href="contact.html">Contact</a>
+      <a href="#" id="logout">Logout</a>
+    </nav>
+  </header>
+  <main class="container">
+    <div class="card">
+      <h2>Contact Us</h2>
+      <p><strong>Phone</strong></p>
+      <p>9653617954</p>
+      <p>8745129632</p>
+      <p class="mt-2"><strong>Email</strong></p>
+      <p>creamdream@gmail.com</p>
+    </div>
+  </main>
+  <script src="js/api.js"></script>
+  <script>
+    if (getUserId()) {
+      document.getElementById('logout').addEventListener('click', (e) => { e.preventDefault(); setStoredUser(null); window.location.href = 'index.html'; });
+    } else {
+      document.getElementById('logout').style.display = 'none';
+    }
+  </script>
+</body>
+</html>
